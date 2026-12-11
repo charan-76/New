@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "ServiceNow Pre-Commit Guard",
+      "trigger": "PreToolUse",
+      "matcher": "fs_write|str_replace|fs_append",
+      "action": {
+        "type": "agent",
+        "prompt": "Before writing to any file under src/fluent/ or src/server/, verify:\n1. The change does not delete a Table(), BusinessRule(), or Record() definition without explicit user confirmation about upgrade-time deletion semantics.\n2. All new Now.ID[] keys have been added to src/fluent/generated/keys.ts (or the user has been reminded to run npm run build after the change to regenerate it).\n3. Any AI-generated content targeting GxP records (x_gxp_deviation, x_gxp_capa, x_gxp_capa_action, x_gxp_signature, x_gxp_audit_log) is routed to x_gxp_ai_draft only.\nIf any rule is violated, block the write and explain what needs to change first."
+      }
+    }
+  ]
+}
