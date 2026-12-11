@@ -1,0 +1,25 @@
+{
+    "name": "gxp-batchguard",
+    "version": "0.0.1",
+    "description": "",
+    "license": "UNLICENSED",
+    "imports": {
+        "#now:*": "./@types/servicenow/fluent/*/index.js"
+    },
+    "scripts": {
+        "build": "now-sdk build",
+        "build:ci": "now-sdk build --frozenKeys",
+        "deploy": "now-sdk install",
+        "download": "now-sdk download",
+        "transform": "now-sdk transform",
+        "types": "now-sdk dependencies",
+        "pack": "now-sdk pack",
+        "clean": "now-sdk clean",
+        "typecheck": "tsc -p src/server/tsconfig.json --noEmit"
+    },
+    "devDependencies": {
+        "@servicenow/sdk": "4.14.4",
+        "@servicenow/glide": "27.0.5",
+        "typescript": "5.5.4"
+    }
+}

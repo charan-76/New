@@ -1,0 +1,76 @@
+name: ServiceNow Fluent CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-validate:
+    name: Build & Validate Fluent App
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck (server modules)
+        run: npm run typecheck
+
+      - name: Build & verify keys.ts (--frozenKeys)
+        run: npm run build:ci
+
+      - name: Package installable artifact
+        run: npm run pack
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gxp-batchguard-package
+          path: target/
+
+  deploy-dev:
+    name: Deploy to Dev Instance
+    needs: build-and-validate
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install application to Dev instance
+        if: ${{ vars.SN_SDK_INSTANCE_URL != '' }}
+        env:
+          SN_SDK_NODE_ENV: SN_SDK_CI_INSTALL
+          SN_SDK_AUTH_TYPE: oauth
+          SN_SDK_INSTANCE_URL: ${{ vars.SN_SDK_INSTANCE_URL }}
+          SN_SDK_OAUTH_CLIENT_ID: ${{ secrets.SN_SDK_OAUTH_CLIENT_ID }}
+          SN_SDK_OAUTH_CLIENT_SECRET: ${{ secrets.SN_SDK_OAUTH_CLIENT_SECRET }}
+        run: |
+          npm run build:ci
+          npm run deploy
+
+      - name: Skip notice when instance variables are not configured
+        if: ${{ vars.SN_SDK_INSTANCE_URL == '' }}
+        run: |
+          echo "SN_SDK_INSTANCE_URL is not configured in the 'dev' GitHub Environment. Skipping deployment."

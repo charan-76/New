@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "fluent-mcp": {
+      "command": "npx",
+      "args": ["-y", "@modesty/fluent-mcp"],
+      "env": {
+        "FLUENT_MCP_WORKING_DIR": "${workspaceFolder}",
+        "SN_INSTANCE_URL": "https://sya-nov-3729-0006.lab.service-now.com",
+        "SN_AUTH_TYPE": "oauth",
+        "NO_TELEMETRY": "1",
+        "FLUENT_MCP_LOG_LEVEL": "info"
+      },
+      "disabled": true
+    }
+  }
+}

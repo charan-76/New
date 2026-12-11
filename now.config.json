@@ -1,0 +1,6 @@
+{
+    "scope": "x_gxp_capa",
+    "scopeId": "456feba128824fb5b4ea2223fa4f694f",
+    "name": "GxP BatchGuard",
+    "tsconfigPath": "./src/server/tsconfig.json"
+}
